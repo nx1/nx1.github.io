@@ -58,8 +58,10 @@ def read_rss_feed(site_name, url):
 
 def rss_df_to_html(df, output_file):
     with open(output_file, 'w') as file:
+        file.write('<!DOCTYPE html>\n')
         file.write('<html>\n')
         file.write('<head>\n')
+        file.write('    <meta charset="UTF-8">\n')
         file.write('    <title>nx1.info | News</title>\n')
         file.write('    <link rel="icon" type="image/x-icon" href="../favicon.png">\n')
         file.write('    <link rel="stylesheet" type="text/css" href="../style.css">\n')

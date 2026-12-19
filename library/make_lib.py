@@ -94,6 +94,7 @@ def generate_html(db):
     html_start = """<!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>nx1.info | Library</title>
     <link rel="icon" type="image/x-icon" href="favicon.png">
     <link rel="stylesheet" type="text/css" href="style.css">

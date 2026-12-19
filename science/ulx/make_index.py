@@ -14,9 +14,11 @@ date = datetime.today().strftime('%d-%m-%Y, %H:%M:%S')
 
 print('Writing to index.html')
 with open('index.html', 'w+') as f:
-    f.write("""
+    f.write("""<!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>nx1.info</title>
     <link rel="icon" type="image/x-icon" href="../../favicon.png">
     <link rel="stylesheet" type="text/css" href="../../style.css">
