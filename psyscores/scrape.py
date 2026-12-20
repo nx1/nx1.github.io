@@ -128,14 +128,25 @@ if __name__ == "__main__":
     #       per_page=200,
     #       filename='proghouse.csv')
 
+    #scrape(discogs=d,
+    #       style="Breakbeat",
+    #       format="album",
+    #       year="1993-2015",
+    #       sort="have",
+    #       sort_order="desc",
+    #       per_page=200,
+    #       filename='breakbeat_album.csv')
+
     scrape(discogs=d,
-           style="Breakbeat",
+           style="Progressive Breaks",
            format="album",
-           year="1993-2015",
+           year="1999-2009",
            sort="have",
            sort_order="desc",
            per_page=200,
-           filename='breakbeat_album.csv')
+           filename='progbreaks.csv')
+
+
 
 
     
