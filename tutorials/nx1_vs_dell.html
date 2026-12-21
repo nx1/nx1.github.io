@@ -261,6 +261,102 @@ Dell telemetry servers.
 
 Just a quiet, four-kilo slab of aluminium finally doing what it was told.
 
+<h2>VII. The battle isn't over...</h2>
+
+Some months go by, the computer appears to be behaving itself, it's still a slow pile of shit but
+that's nothing new. But I begin to wonder again:
+    - Was it always this slow?
+    - Is it supposed to be this slow?
+    - Why is it this slow?
+
+But then my thoughts are intrupted by a pop-up, it's Dell again, communicating via their cursed messenger
+DellClientManagementService, asking me to update my Dell software to the latest version.
+
+No. I killed you, you're supposed to be dead. >:(
+
+Immediate fury follows, was it because I forgot to include some dell services in my shutdown script?
+was it because dell just created new ones with new names because they realized everyone was blocking them?
+
+Almost certainly, In any case we fight.
+
+admin powershell, go! hit em with that mf:
+
+<pre><code>
+$svcs = @(
+    'SupportAssistAgent',
+    'DellTechHub',
+    'Dell SupportAssist Remediation',
+    'DellClientManagementService',
+    'DellFFDPWmiService'
+)
+foreach ($s in $svcs) {
+    Stop-Service -Name $s -Force -ErrorAction SilentlyContinue
+    Set-Service -Name $s -StartupType Disabled -ErrorAction SilentlyContinue
+    sc.exe failure "$s" reset= 0 actions= "" | Out-Null
+    Write-Output "$s -> $((Get-Service $s).Status) / $((Get-Service $s).StartType)"
+}
+</code></pre>
+
+then uninstall the programs, this might help:
+
+<pre><code>
+# 1. Disable DellClientManagementService so it doesn't return on reboot
+Set-Service -Name 'DellClientManagementService' -StartupType Disabled
+
+# 2. Try the official MSI uninstallers directly (with progress UI)
+Start-Process msiexec.exe -ArgumentList '/x {4975FA54-FE85-4A50-8A63-1DC7DA1309BB} /qb' -Wait
+Start-Process msiexec.exe -ArgumentList '/x {A85CDB86-4EB5-4AE5-842D-D8D275F58A49} /qb' -Wait
+
+# 3. Run the bundle uninstallers to clean up the Package Cache entries
+& "C:\ProgramData\Package Cache\{ab6fe04f-689d-41a6-8001-021d0a1c9b9d}\DellSupportAssistRemediationServiceInstaller.exe" /uninstall /quiet
+& "C:\ProgramData\Package Cache\{3a88dfdf-260f-44aa-ab8d-b17070635f5e}\DellUpdateSupportAssistPlugin.exe" /uninstall /quiet
+</code></pre>
+
+
+<h3>The cee pee you is sloow</h3>
+
+Somewhere down the line, my cpu got capped to 90% (0x5a) in Windows' active
+Balanced power plan on both AC and DC. On Windows, setting the maximum
+processor state below 100% completely disables Intel Turbo Boost. My i7-9850H
+is supposed to boost up to 4.60 GHz (2.60 GHz base), but instead it was stuck
+around 2.29 GHz.
+
+you can check this using:
+
+<pre><code>
+powercfg /getactivescheme
+powercfg /q SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX
+</code></pre>
+
+to change it run:
+
+<pre><code>
+# Set max processor state back to 100% (re-enables Turbo Boost)
+powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100
+powercfg /setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100
+
+# Optional: cap max frequency to 3500 MHz so temps stay lower (set to 0 for no cap)
+powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR 75b0ae3f-bce0-45a7-8c89-c9611c25e100 3500
+powercfg /setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR 75b0ae3f-bce0-45a7-8c89-c9611c25e100 3500
+
+# Apply the changes (persists across reboots)
+powercfg /setactive SCHEME_CURRENT
+</code></pre>
+
+to check:
+
+<pre><code>
+# Check saved values (0x64 = 100%, 0xdac = 3500 MHz)
+powercfg /q SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX
+powercfg /qh SCHEME_CURRENT SUB_PROCESSOR 75b0ae3f-bce0-45a7-8c89-c9611c25e100
+
+# Check live effective CPU speed
+$c = (Get-Counter '\Processor Information(_Total)\% Processor Performance','\Processor Information(_Total)\Processor Frequency').CounterSamples
+$perf = ($c | Where-Object Path -match 'performance').CookedValue
+$freq = ($c | Where-Object Path -match 'frequency').CookedValue
+"{0:N0} MHz ({1:N1}%)" -f (($freq * $perf) / 100), $perf
+</code></pre>
+
 </div>
 </body>
 </html>
